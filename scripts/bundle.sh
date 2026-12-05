@@ -10,9 +10,10 @@ BUNDLE_ID="dev.openmaccleaner.app"
 VERSION="1.0.0"
 BUDGET_KB=10240   # 10 MB: a cleanup app must not be junk itself
 
-echo "→ Building release (arm64, size-optimised)…"
-swift build -c release --arch arm64 --product OpenMacCleaner 2>&1 | grep -E "error|warning: |Compiling|Build complete" || true
-BIN="$(swift build -c release --arch arm64 --show-bin-path)/OpenMacCleaner"
+ARCH="$(uname -m)"   # arm64 on Apple Silicon, x86_64 on Intel
+echo "→ Building release ($ARCH, size-optimised)…"
+swift build -c release --arch "$ARCH" --product OpenMacCleaner 2>&1 | grep -E "error|warning: |Compiling|Build complete" || true
+BIN="$(swift build -c release --arch "$ARCH" --show-bin-path)/OpenMacCleaner"
 [[ -x "$BIN" ]] || { echo "build failed"; exit 1; }
 
 APP="build/$APP_NAME.app"

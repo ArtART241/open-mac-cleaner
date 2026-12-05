@@ -96,7 +96,29 @@ By default, projects are looked for in `~/projects`, `~/Developer`, `~/code`, `~
 
 ## Installation
 
-There are no prebuilt releases. You build it yourself, which takes about a minute.
+### Download (easiest)
+
+**Requirements:** macOS 14 or later, Apple Silicon (M1 or newer). Intel Macs aren't supported by the download; build from source instead.
+
+1. Download `Open-Mac-Cleaner-<version>-arm64.zip` from the [latest release](https://github.com/ArtART241/open-mac-cleaner/releases/latest).
+2. Unzip it and drag **Open Mac Cleaner.app** into your Applications folder.
+3. Open it. macOS will refuse the first time, because the app isn't notarized by Apple (see below). Then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You only need to do this once.
+
+> [!IMPORTANT]
+> **Why the warning?** The app is not signed with a paid Apple Developer ID and isn't notarized, so Gatekeeper can't vouch for it. That's expected for this project, not a sign of a broken download. If you'd rather not trust a prebuilt binary, build it from source below; it's the exact same code.
+>
+> Prefer the terminal? Instead of step 3 you can clear the quarantine flag yourself:
+> ```bash
+> xattr -dr com.apple.quarantine "/Applications/Open Mac Cleaner.app"
+> ```
+>
+> Each release lists a SHA-256 checksum. Verify the zip with `shasum -a 256 Open-Mac-Cleaner-*.zip`.
+
+After updating to a new version you may need to grant Full Disk Access again: macOS ties that permission to the app's signature, and unsigned builds get a new one every time.
+
+### Build from source
+
+Takes about a minute. It builds for the Mac you run it on, so this is also the way to go on Intel Macs (untested there).
 
 **Requirements:** macOS 14 or later and Swift 6. The Xcode **Command Line Tools** are enough (`xcode-select --install`); full Xcode is not needed.
 
@@ -108,8 +130,7 @@ scripts/bundle.sh --install
 
 This builds `build/Open Mac Cleaner.app` and copies it to `~/Applications`. Leave out `--install` to only build it. The build fails on purpose if the app grows past 10 MB.
 
-> [!NOTE]
-> The app is ad-hoc signed, which is fine for running it on your own Mac. It is not notarized, so it can't be passed around as a download without Gatekeeper complaining.
+A build you make yourself never gets the quarantine flag, so Gatekeeper won't complain about it.
 
 ## Usage
 
@@ -173,7 +194,8 @@ rm -rf /tmp/omc-demo
 - **Docker image sizes are estimates.** Layers shared between images are counted once per image.
 - **"Last used" is a best guess.** It comes from Spotlight's last-opened date, the date added and the modification time. macOS doesn't track access times reliably.
 - **No scheduled background scans.** Simulator cleanup via `simctl` is also missing, because it needs Xcode.
-- **Apple Silicon only.** `bundle.sh` builds for arm64.
+- **Downloads are Apple Silicon only.** Intel Macs need to build from source, which hasn't been tested.
+- **Not notarized.** Downloaded builds need a one-time "Open Anyway" (see [Installation](#installation)).
 
 ## Maintenance status
 
